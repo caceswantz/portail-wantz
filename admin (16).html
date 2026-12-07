@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WANTZ – Administration du portail</title>
+<meta name="theme-color" content="#24252a">
+<link rel="icon" type="image/png" href="icone-192.png">
+<style>
+  :root{--fonce:#24252a;--rouge:#e30613;--fond:#eef0f3;--texte:#1d1e22;--gris:#5b5f68;--ligne:#d9dce1;--vert:#126b2c}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fond);color:var(--texte);font-size:16px}
+  button,input{font:inherit}
+  header{background:var(--fonce);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header img{height:30px}
+  header h1{font-size:1.1rem;font-weight:600;margin:0;flex:1;border-left:2px solid #4a4c53;padding-left:16px}
+  header button{background:transparent;border:1px solid #6a6d75;color:#fff;border-radius:10px;padding:8px 14px;cursor:pointer}
+  main{max-width:1000px;margin:0 auto;padding:18px 16px 60px}
+  .carte{background:#fff;border-radius:14px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+  #connexion{max-width:420px;margin:40px auto}
+  #connexion h2{margin:0 0 6px}
+  #connexion p{margin:0 0 16px;color:var(--gris)}
+  label.champ{display:block;margin:0 0 12px;font-weight:600}
+  label.champ input{display:block;width:100%;margin-top:6px;padding:12px;border:2px solid #c5c8ce;border-radius:10px;font-weight:400}
+  label.champ input:focus{outline:none;border-color:var(--fonce)}
+  .btn{border:0;border-radius:10px;padding:12px 18px;cursor:pointer;font-weight:600}
+  .btn.noir{background:var(--fonce);color:#fff}
+  .btn.gris{background:#e4e6ea;color:var(--texte)}
+  .btn.rouge{background:#fff;color:#b00010;border:2px solid #b00010}
+  .btn.petit{padding:8px 12px;font-weight:500}
+  .erreur{color:#b00010;font-weight:600;min-height:1.3em;margin:8px 0}
+  #appli{display:none}
+  .onglets{display:flex;gap:8px;margin:0 0 16px}
+  .onglets button{flex:1;border:2px solid var(--fonce);background:#fff;border-radius:12px;padding:14px;font-size:1.05rem;font-weight:700;cursor:pointer}
+  .onglets button.actif{background:var(--fonce);color:#fff}
+  .resume{margin:0 0 12px;color:var(--gris)}
+  .resume b{color:var(--texte)}
+  #recherche{width:100%;padding:12px;border:2px solid #c5c8ce;border-radius:10px;margin:0 0 14px}
+  h2.section{font-size:1.05rem;margin:22px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  h2.section small{font-weight:400;color:var(--gris)}
+  .personne{background:#fff;border-radius:12px;margin:0 0 8px;box-shadow:0 1px 2px rgba(0,0,0,.06);border-left:5px solid var(--ligne)}
+  .personne.activee{border-left-color:var(--vert)}
+  .personne.coupee{opacity:.6}
+  .tete{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;flex-wrap:wrap}
+  .tete .nom{font-weight:700;font-size:1.05rem;min-width:150px}
+  .tete .statut{font-size:.9rem;color:var(--gris);flex:1}
+  .tete .statut.ok{color:var(--vert);font-weight:600}
+  .tete .code{font-size:.9rem;color:var(--gris);white-space:nowrap}
+  .tete .fleche{color:var(--gris)}
+  .detail{display:none;border-top:1px solid var(--ligne);padding:12px 14px}
+  .personne.ouverte .detail{display:block}
+  .cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+  .case{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--ligne);border-radius:10px;cursor:pointer;user-select:none}
+  .case input{width:22px;height:22px;flex-shrink:0}
+  .case.fixe{background:#f3f4f6;color:var(--gris);cursor:default}
+  .case small{display:block;color:var(--gris);font-size:.78rem}
+  .inter{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:.9rem;cursor:pointer}
+  .inter input{width:22px;height:22px}
+  .ligneForm{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:14px 0 4px}
+  .ligneForm label.champ{margin:0;flex:1;min-width:160px}
+  .aide{color:var(--gris);font-size:.88rem;margin:6px 0 0}
+  .tuileAdm{background:#fff;border-radius:12px;padding:12px 14px;margin:0 0 8px;box-shadow:0 1px 2px rgba(0,0,0,.06);display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-left:5px solid var(--rouge)}
+  .tuileAdm.cachee{opacity:.55;border-left-color:var(--ligne)}
+  .tuileAdm.admin{border-left-color:var(--fonce)}
+  .tuileAdm .ico{font-size:1.8rem;width:40px;text-align:center}
+  .tuileAdm .info{flex:1;min-width:180px}
+  .tuileAdm .info b{display:block}
+  .tuileAdm .info small{color:var(--gris);word-break:break-all}
+  .tuileAdm .opts{display:flex;gap:14px;flex-wrap:wrap}
+  .tuileAdm .btns{display:flex;gap:6px}
+  .tuileAdm .btns button{border:1px solid #c5c8ce;background:#fff;border-radius:8px;width:42px;height:42px;cursor:pointer;font-size:1.05rem}
+  .voile{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+  .voile.ouverte{display:flex}
+  .voile .carte{width:100%;max-width:520px;max-height:92vh;overflow:auto}
+  .voile h2{margin:0 0 12px}
+  .icones{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+  .icones button{border:1px solid #c5c8ce;background:#fff;border-radius:8px;width:44px;height:44px;font-size:1.4rem;cursor:pointer}
+  .actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fonce);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;display:none;z-index:20}
+  #toast.err{background:#b00010}
+  .vide{color:var(--gris);padding:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo-wantz.png" alt="WANTZ">
+  <h1>Administration du portail</h1>
+  <button id="btnDeco" type="button" style="display:none">Se déconnecter</button>
+</header>
+
+<main>
+  <!-- ======== CONNEXION ======== -->
+  <div id="connexion" class="carte" style="display:none">
+    <h2>Connexion</h2>
+    <p>Même e-mail et même mot de passe que l'admin du Planning.</p>
+    <label class="champ">E-mail<input id="email" type="email" autocomplete="username"></label>
+    <label class="champ">Mot de passe<input id="mdp" type="password" autocomplete="current-password"></label>
+    <div class="erreur" id="errCo"></div>
+    <button class="btn noir" id="btnCo" type="button" style="width:100%">Se connecter</button>
+  </div>
+
+  <div id="chargement" class="vide">Chargement…</div>
+
+  <!-- ======== APPLI ======== -->
+  <div id="appli">
+    <div class="onglets">
+      <button type="button" id="ongPers" class="actif">👤 Personnes</button>
+      <button type="button" id="ongTuiles">🧩 Tuiles</button>
+    </div>
+
+    <section id="vuePers">
+      <p class="resume" id="resume"></p>
+      <input id="recherche" type="search" placeholder="Rechercher un nom…">
+      <h2 class="section"><span>Formateurs <small>(venant du Planning, code du Planning)</small></span></h2>
+      <div id="listeForm"></div>
+      <h2 class="section"><span>Invités <small>(personnes hors Planning)</small></span>
+        <button class="btn noir petit" id="btnInvite" type="button">+ Ajouter un invité</button></h2>
+      <div id="listeInv"></div>
+    </section>
+
+    <section id="vueTuiles" style="display:none">
+      <p class="resume">Les changements s'appliquent sur les tablettes au retour à l'accueil (ou dans la minute).</p>
+      <div id="listeTuiles"></div>
+      <button class="btn noir" id="btnNouvelle" type="button" style="margin-top:8px">+ Ajouter une tuile</button>
+      <p class="aide">« Visible sans code » : tout le monde la voit, même sans code.<br>« Tuile Admin » : cochée pour personne au départ (vous la cochez pour qui vous voulez).</p>
+    </section>
+  </div>
+</main>
+
+<!-- ======== FENÊTRE TUILE ======== -->
+<div id="fenTuile" class="voile">
+  <div class="carte">
+    <h2 id="titreTuile">Nouvelle tuile</h2>
+    <label class="champ">Nom<input id="tNom" maxlength="40"></label>
+    <label class="champ">Description<input id="tDesc" maxlength="80"></label>
+    <label class="champ">Adresse<input id="tAdr" placeholder="ex. /feuille-d-heure/" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <p class="aide" style="margin-top:-6px">Pour vos outils GitHub : /nom-du-depot/ (ou collez le lien complet).</p>
+    <label class="champ">Icône<input id="tIco" maxlength="4" style="font-size:1.5rem;width:90px"></label>
+    <div class="icones" id="icones"></div>
+    <label class="inter"><input type="checkbox" id="tCadre" checked> S'ouvre dans le portail (avec « ← Accueil »)</label>
+    <div class="erreur" id="errTuile"></div>
+    <div class="actions">
+      <button class="btn gris" id="annTuile" type="button">Annuler</button>
+      <button class="btn noir" id="okTuile" type="button">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== FENÊTRE INVITÉ ======== -->
+<div id="fenInvite" class="voile">
+  <div class="carte">
+    <h2 id="titreInvite">Nouvel invité</h2>
+    <label class="champ">Nom et prénom<input id="iNom" maxlength="60"></label>
+    <label class="champ">Code (4 à 8 chiffres)<input id="iCode" inputmode="numeric" maxlength="8"></label>
+    <p class="aide" style="margin-top:-6px">C'est vous qui le choisissez. Notez-le : vous pourrez le revoir ici.</p>
+    <div class="erreur" id="errInvite"></div>
+    <div class="actions">
+      <button class="btn gris" id="annInvite" type="button">Annuler</button>
+      <button class="btn noir" id="okInvite" type="button">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var CLE_SESSION = 'portail_wantz_admin_session';
+  var CLE_SANS_PLANNING = 'portail_wantz_admin_ignorer_planning';
+  var REF = (function(){ try { return new URL(SUPABASE_URL).hostname.split('.')[0]; } catch(e){ return ''; } })();
+  var CLE_PLANNING = 'sb-' + REF + '-auth-token';   // session de l'admin du Planning (même tablette)
+  var D = { tuiles: [], personnes: [] };
+  var ouvertes = {};   // fiches dépliées
+
+  function esc(t){ var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
+  function lire(c){ try { return JSON.parse(localStorage.getItem(c) || 'null'); } catch(e){ return null; } }
+  function ecrire(c, v){ try { if (v === null) localStorage.removeItem(c); else localStorage.setItem(c, JSON.stringify(v)); } catch(e){} }
+  var tt = null;
+  function toast(t, err){ var x = $('toast'); x.textContent = t; x.className = err ? 'err' : ''; x.style.display = 'block'; clearTimeout(tt); tt = setTimeout(function(){ x.style.display = 'none'; }, err ? 4000 : 1600); }
+
+  /* ---------- Connexion (même compte que l'admin du Planning) ---------- */
+  function maintenant(){ return Math.floor(Date.now() / 1000); }
+
+  function auth(chemin, corps){
+    return fetch(SUPABASE_URL + '/auth/v1/' + chemin, {
+      method: 'POST', headers: { 'apikey': SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(corps)
+    }).then(function(r){ return r.json().then(function(j){ if (!r.ok) throw j; return j; }); });
+  }
+  function garder(j){
+    var s = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || (maintenant() + (j.expires_in || 3600)) };
+    ecrire(CLE_SESSION, s); return s;
+  }
+
+  function jeton(){
+    var s = lire(CLE_SESSION);
+    if (s && s.access_token && s.expires_at > maintenant() + 60) return Promise.resolve(s.access_token);
+    if (s && s.refresh_token) {
+      return auth('token?grant_type=refresh_token', { refresh_token: s.refresh_token })
+        .then(function(j){ return garder(j).access_token; })
+        .catch(function(){ ecrire(CLE_SESSION, null); return jetonPlanning(); });
+    }
+    return Promise.resolve(jetonPlanning());
+  }
+  // Si l'admin du Planning est déjà connecté sur cette tablette, on réutilise sa session (sans la modifier)
+  function jetonPlanning(){
+    if (lire(CLE_SANS_PLANNING)) return null;
+    var p = lire(CLE_PLANNING);
+    if (p && p.access_token && (p.expires_at || 0) > maintenant() + 60) return p.access_token;
+    return null;
+  }
+
+  function rpc(nom, params){
+    return jeton().then(function(t){
+      if (!t) throw { connexion: true };
+      return fetch(SUPABASE_URL + '/rest/v1/rpc/' + nom, {
+        method: 'POST', cache: 'no-store',
+        headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' },
+        body: JSON.stringify(params || {})
+      });
+    }).then(function(r){
+      if (r.status === 401) { ecrire(CLE_SESSION, null); throw { connexion: true }; }
+      return r.text().then(function(x){
+        var j = null; try { j = x ? JSON.parse(x) : null; } catch(e){}
+        if (!r.ok) throw { message: (j && (j.message || j.msg)) || ('Erreur ' + r.status) };
+        return j;
+      });
+    });
+  }
+
+  function erreur(e){
+    if (e && e.connexion) { montrerConnexion(); return; }
+    var m = (e && e.message) || 'Erreur';
+    if (/Réservé/.test(m)) { montrerConnexion('Ce compte n\'est pas administrateur.'); return; }
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) m = 'Pas de connexion internet.';
+    toast(m, true);
+  }
+
+  function montrerConnexion(msg){
+    $('chargement').style.display = 'none'; $('appli').style.display = 'none';
+    $('connexion').style.display = 'block'; $('btnDeco').style.display = 'none';
+    $('errCo').textContent = msg || '';
+  }
+
+  function seConnecter(){
+    var e = $('email').value.trim(), m = $('mdp').value;
+    if (!e || !m) { $('errCo').textContent = 'Tapez votre e-mail et votre mot de passe.'; return; }
+    $('errCo').textContent = ''; $('btnCo').disabled = true;
+    auth('token?grant_type=password', { email: e, password: m }).then(function(j){
+      garder(j); ecrire(CLE_SANS_PLANNING, null); $('mdp').value = '';
+      $('btnCo').disabled = false; charger();
+    }).catch(function(err){
+      $('btnCo').disabled = false;
+      $('errCo').textContent = (err && (err.error_description || err.msg || err.message) && /invalid/i.test(err.error_description || err.msg || err.message || ''))
+        ? 'E-mail ou mot de passe incorrect.' : 'Connexion impossible. Vérifiez internet.';
+    });
+  }
+
+  $('btnCo').addEventListener('click', seConnecter);
+  $('mdp').addEventListener('keydown', function(e){ if (e.key === 'Enter') seConnecter(); });
+  $('btnDeco').addEventListener('click', function(){
+    ecrire(CLE_SESSION, null); ecrire(CLE_SANS_PLANNING, true); montrerConnexion();
+  });
+
+  /* ---------- Chargement ---------- */
+  function charger(){
+    return rpc('portail_admin_donnees', {}).then(function(d){
+      D = d || { tuiles: [], personnes: [] };
+      $('connexion').style.display = 'none'; $('chargement').style.display = 'none';
+      $('appli').style.display = 'block'; $('btnDeco').style.display = '';
+      dessiner();
+    }).catch(erreur);
+  }
+
+  /* ---------- Onglets ---------- */
+  function onglet(n){
+    $('ongPers').classList.toggle('actif', n === 1); $('ongTuiles').classList.toggle('actif', n === 2);
+    $('vuePers').style.display = n === 1 ? '' : 'none'; $('vueTuiles').style.display = n === 2 ? '' : 'none';
+  }
+  $('ongPers').addEventListener('click', function(){ onglet(1); });
+  $('ongTuiles').addEventListener('click', function(){ onglet(2); });
+
+  function dessiner(){ dessinerPersonnes(); dessinerTuiles(); }
+
+  /* ---------- Personnes ---------- */
+  function dateFr(d){
+    if (!d) return '';
+    var x = new Date(d);
+    return x.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' à ' +
+           x.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h');
+  }
+
+  function dessinerPersonnes(){
+    var f = $('recherche').value.trim().toLowerCase();
+    var act = D.personnes.filter(function(p){ return p.active_le; }).length;
+    $('resume').innerHTML = '<b>' + act + '</b> personne' + (act > 1 ? 's ont activé leur' : ' a activé son') + ' code sur au moins une tablette.';
+    var lf = $('listeForm'), li = $('listeInv'); lf.innerHTML = ''; li.innerHTML = '';
+    var nf = 0, ni = 0;
+    D.personnes.forEach(function(p){
+      if (f && p.nom.toLowerCase().indexOf(f) === -1) return;
+      var el = fiche(p);
+      if (p.type === 'invite') { li.appendChild(el); ni++; } else { lf.appendChild(el); nf++; }
+    });
+    if (!nf) lf.innerHTML = '<div class="vide">Aucun formateur' + (f ? ' trouvé.' : '.') + '</div>';
+    if (!ni) li.innerHTML = '<div class="vide">' + (f ? 'Aucun invité trouvé.' : 'Aucun invité pour l\'instant.') + '</div>';
+  }
+  $('recherche').addEventListener('input', dessinerPersonnes);
+
+  function fiche(p){
+    var d = document.createElement('div');
+    d.className = 'personne' + (p.active_le ? ' activee' : '') + (p.acces ? '' : ' coupee') + (ouvertes[p.cle] ? ' ouverte' : '');
+    var statut = !p.acces ? '⛔ Accès au portail retiré'
+               : p.active_le ? '✔ Code activé le ' + dateFr(p.active_le) + (p.appareil ? ' · ' + esc(p.appareil) : '')
+               : '○ Pas encore activé';
+    var code = p.code ? '🔑 ' + esc(p.code) : (p.type === 'invite' ? '' : '🔑 pas encore créé dans le Planning');
+    d.innerHTML = '<div class="tete"><span class="nom">' + esc(p.nom) + '</span>' +
+      '<span class="statut' + (p.active_le && p.acces ? ' ok' : '') + '">' + statut + '</span>' +
+      '<span class="code">' + code + '</span><span class="fleche">' + (ouvertes[p.cle] ? '▴' : '▾') + '</span></div>' +
+      '<div class="detail"></div>';
+    d.querySelector('.tete').addEventListener('click', function(){ ouvertes[p.cle] = !ouvertes[p.cle]; dessinerPersonnes(); });
+    if (ouvertes[p.cle]) remplirDetail(d.querySelector('.detail'), p);
+    return d;
+  }
+
+  function remplirDetail(z, p){
+    // Accès au portail
+    var acc = document.createElement('label'); acc.className = 'inter';
+    acc.innerHTML = '<input type="checkbox"' + (p.acces ? ' checked' : '') + '> <b>Accès au portail</b>';
+    acc.querySelector('input').addEventListener('change', function(){
+      var v = this.checked;
+      rpc('portail_admin_personne', { p_cle: p.cle, p_acces: v }).then(function(){ p.acces = v; toast('Enregistré'); dessinerPersonnes(); }).catch(erreur);
+    });
+    z.appendChild(acc);
+
+    var t = document.createElement('p'); t.className = 'aide'; t.style.margin = '12px 0 8px';
+    t.textContent = 'Tuiles visibles par ' + p.nom + ' :'; z.appendChild(t);
+    var g = document.createElement('div'); g.className = 'cases';
+    D.tuiles.forEach(function(tu){
+      var l = document.createElement('label');
+      var fixe = tu.visible_sans_code;
+      var coche = fixe || p.tuiles.indexOf(tu.id) !== -1;
+      l.className = 'case' + (fixe ? ' fixe' : '');
+      l.innerHTML = '<input type="checkbox"' + (coche ? ' checked' : '') + (fixe ? ' disabled' : '') + '><span>' + esc(tu.icone) + ' ' + esc(tu.nom) +
+        (fixe ? '<small>visible par tous</small>' : (!tu.active ? '<small>tuile cachée pour tous</small>' : (tu.admin ? '<small>tuile Admin</small>' : ''))) + '</span>';
+      if (!fixe) l.querySelector('input').addEventListener('change', function(){
+        var v = this.checked, cb = this;
+        rpc('portail_admin_acces', { p_cle: p.cle, p_tuile: tu.id, p_autorise: v }).then(function(){
+          if (v) { if (p.tuiles.indexOf(tu.id) === -1) p.tuiles.push(tu.id); } else { p.tuiles = p.tuiles.filter(function(x){ return x !== tu.id; }); }
+          toast('Enregistré');
+        }).catch(function(e){ cb.checked = !v; erreur(e); });
+      });
+      g.appendChild(l);
+    });
+    z.appendChild(g);
+
+    if (p.type === 'invite') {
+      var a = document.createElement('div'); a.className = 'actions';
+      var bm = document.createElement('button'); bm.className = 'btn gris petit'; bm.type = 'button'; bm.textContent = '✏ Modifier le nom ou le code';
+      bm.addEventListener('click', function(){ fenInvite(p); });
+      var bs = document.createElement('button'); bs.className = 'btn rouge petit'; bs.type = 'button'; bs.textContent = '🗑 Supprimer';
+      bs.addEventListener('click', function(){
+        if (!confirm('Supprimer l\'invité « ' + p.nom + ' » ?\nSon code ne marchera plus.')) return;
+        rpc('portail_admin_invite_supprimer', { p_id: Number(p.cle.slice(2)) }).then(function(){ toast('Invité supprimé'); charger(); }).catch(erreur);
+      });
+      a.appendChild(bm); a.appendChild(bs); z.appendChild(a);
+    } else {
+      var n = document.createElement('p'); n.className = 'aide';
+      n.textContent = 'Le code se change dans le Planning (admin › Formateurs). La tablette du formateur redemandera alors son code.';
+      z.appendChild(n);
+    }
+  }
+
+  /* ---------- Invités ---------- */
+  var inviteEnCours = null;
+  function fenInvite(p){
+    inviteEnCours = p || null;
+    $('titreInvite').textContent = p ? 'Modifier l\'invité' : 'Nouvel invité';
+    $('iNom').value = p ? p.nom : ''; $('iCode').value = p ? (p.code || '') : '';
+    $('errInvite').textContent = '';
+    $('fenInvite').classList.add('ouverte');
+    setTimeout(function(){ $('iNom').focus(); }, 50);
+  }
+  $('btnInvite').addEventListener('click', function(){ fenInvite(null); });
+  $('annInvite').addEventListener('click', function(){ $('fenInvite').classList.remove('ouverte'); });
+  $('okInvite').addEventListener('click', function(){
+    var nom = $('iNom').value.trim(), code = $('iCode').value.trim();
+    if (!nom) { $('errInvite').textContent = 'Tapez le nom.'; return; }
+    if (!/^[0-9]{4,8}$/.test(code)) { $('errInvite').textContent = 'Le code doit contenir de 4 à 8 chiffres.'; return; }
+    rpc('portail_admin_invite', { p_id: inviteEnCours ? Number(inviteEnCours.cle.slice(2)) : null, p_nom: nom, p_code: code }).then(function(r){
+      if (r && r.ok === false) { $('errInvite').textContent = 'Ce code est déjà utilisé par : ' + r.deja + '. Choisissez-en un autre.'; return; }
+      $('fenInvite').classList.remove('ouverte');
+      if (r && r.id) ouvertes['i:' + r.id] = true;
+      toast(inviteEnCours ? 'Invité modifié' : 'Invité ajouté : cochez maintenant ses tuiles');
+      charger();
+    }).catch(erreur);
+  });
+
+  /* ---------- Tuiles ---------- */
+  function dessinerTuiles(){
+    var z = $('listeTuiles'); z.innerHTML = '';
+    D.tuiles.forEach(function(t, i){
+      var d = document.createElement('div');
+      d.className = 'tuileAdm' + (t.active ? '' : ' cachee') + (t.admin ? ' admin' : '');
+      d.innerHTML = '<div class="ico">' + esc(t.icone) + '</div>' +
+        '<div class="info"><b>' + esc(t.nom) + '</b><small>' + esc(t.adresse) + '</small></div>' +
+        '<div class="opts">' +
+          '<label class="inter"><input type="checkbox" data-k="active"' + (t.active ? ' checked' : '') + '> Affichée</label>' +
+          '<label class="inter"><input type="checkbox" data-k="visible_sans_code"' + (t.visible_sans_code ? ' checked' : '') + '> Visible sans code</label>' +
+          '<label class="inter"><input type="checkbox" data-k="admin"' + (t.admin ? ' checked' : '') + '> Tuile Admin</label>' +
+        '</div>' +
+        '<div class="btns"><button type="button" data-a="haut" title="Monter">↑</button><button type="button" data-a="bas" title="Descendre">↓</button>' +
+        '<button type="button" data-a="modif" title="Modifier">✏</button><button type="button" data-a="suppr" title="Supprimer">🗑</button></div>';
+      d.querySelectorAll('input[data-k]').forEach(function(cb){
+        cb.addEventListener('change', function(){
+          var k = this.dataset.k, v = this.checked, champ = this;
+          if (k === 'admin' && v && !confirm('Tuile Admin : elle sera retirée des formateurs qui l\'avaient par défaut.\nVous la cocherez ensuite pour qui vous voulez. Continuer ?')) { champ.checked = !v; return; }
+          var obj = { id: t.id, nom: t.nom, adresse: t.adresse, description: t.description, icone: t.icone }; obj[k] = v;
+          rpc('portail_admin_tuile', { p: obj }).then(function(){ t[k] = v; toast('Enregistré'); charger(); }).catch(function(e){ champ.checked = !v; erreur(e); });
+        });
+      });
+      d.querySelector('[data-a="haut"]').addEventListener('click', function(){ deplacer(i, -1); });
+      d.querySelector('[data-a="bas"]').addEventListener('click', function(){ deplacer(i, 1); });
+      d.querySelector('[data-a="modif"]').addEventListener('click', function(){ fenTuile(t); });
+      d.querySelector('[data-a="suppr"]').addEventListener('click', function(){
+        if (!confirm('Supprimer la tuile « ' + t.nom + ' » ?\nL\'outil lui-même n\'est pas supprimé, seulement la tuile.\n(Pour la cacher sans la perdre, décochez plutôt « Affichée ».)')) return;
+        rpc('portail_admin_tuile_supprimer', { p_id: t.id }).then(function(){ toast('Tuile supprimée'); charger(); }).catch(erreur);
+      });
+      z.appendChild(d);
+    });
+    if (!D.tuiles.length) z.innerHTML = '<div class="vide">Aucune tuile.</div>';
+  }
+
+  function deplacer(i, sens){
+    var j = i + sens; if (j < 0 || j >= D.tuiles.length) return;
+    var ids = D.tuiles.map(function(t){ return t.id; });
+    var x = ids[i]; ids[i] = ids[j]; ids[j] = x;
+    rpc('portail_admin_ordre', { p_ids: ids }).then(function(){ charger(); }).catch(erreur);
+  }
+
+  var ICONES = ['📅','📝','⏱️','🚜','📄','🧮','🔧','⚙️','📋','🎓','🚚','🏗️','📊','📁','✅','🔑'];
+  ICONES.forEach(function(ic){
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = ic;
+    b.addEventListener('click', function(){ $('tIco').value = ic; });
+    $('icones').appendChild(b);
+  });
+
+  var tuileEnCours = null;
+  function fenTuile(t){
+    tuileEnCours = t || null;
+    $('titreTuile').textContent = t ? 'Modifier la tuile' : 'Nouvelle tuile';
+    $('tNom').value = t ? t.nom : ''; $('tDesc').value = t ? t.description : ''; $('tAdr').value = t ? t.adresse : '';
+    $('tIco').value = t ? t.icone : '🔗'; $('tCadre').checked = t ? t.cadre !== false : true;
+    $('errTuile').textContent = '';
+    $('fenTuile').classList.add('ouverte');
+    setTimeout(function(){ $('tNom').focus(); }, 50);
+  }
+  // Transforme un lien complet vers mon site en adresse courte (/depot/)
+  function adresseCourte(a){
+    a = a.trim();
+    try { var u = new URL(a); if (u.origin === location.origin) return u.pathname + u.search; } catch(e){}
+    if (!/^https?:\/\//i.test(a) && a.charAt(0) !== '/') a = '/' + a;
+    return a;
+  }
+  $('btnNouvelle').addEventListener('click', function(){ fenTuile(null); });
+  $('annTuile').addEventListener('click', function(){ $('fenTuile').classList.remove('ouverte'); });
+  $('okTuile').addEventListener('click', function(){
+    var nom = $('tNom').value.trim(), adr = $('tAdr').value.trim();
+    if (!nom || !adr) { $('errTuile').textContent = 'Le nom et l\'adresse sont obligatoires.'; return; }
+    adr = adresseCourte(adr);
+    var obj = { nom: nom, description: $('tDesc').value.trim(), adresse: adr, icone: $('tIco').value.trim() || '🔗', cadre: $('tCadre').checked };
+    if (tuileEnCours) obj.id = tuileEnCours.id;
+    rpc('portail_admin_tuile', { p: obj }).then(function(){
+      $('fenTuile').classList.remove('ouverte');
+      toast(tuileEnCours ? 'Tuile modifiée' : 'Tuile ajoutée (cochée d\'office pour les formateurs)');
+      charger();
+    }).catch(erreur);
+  });
+
+  document.querySelectorAll('.voile').forEach(function(v){
+    v.addEventListener('click', function(e){ if (e.target === v) v.classList.remove('ouverte'); });
+  });
+
+  /* ---------- Démarrage ---------- */
+  jeton().then(function(t){ if (t) charger(); else montrerConnexion(); }).catch(function(){ montrerConnexion(); });
+})();
+</script>
+</body>
+</html>
